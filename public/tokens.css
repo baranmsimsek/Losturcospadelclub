@@ -1,0 +1,44 @@
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  /* Brand: the club's court green and ball lime, kept from the original site */
+  --color-paper: oklch(96.6% 0.012 118);
+  --color-paper-2: oklch(99.4% 0.004 118);
+  --color-paper-3: oklch(93% 0.025 118);
+  --color-ink: oklch(30% 0.045 170);
+  --color-ink-2: oklch(38% 0.04 165);
+  --color-muted: oklch(49% 0.025 160);
+  --color-rule: oklch(90.5% 0.014 125);
+  --color-rule-strong: oklch(83% 0.02 130);
+  --color-field-edge: oklch(62% 0.02 145);
+  --color-accent: oklch(34% 0.05 172);
+  --color-accent-hover: oklch(29% 0.048 172);
+  --color-accent-ink: oklch(99% 0.01 118);
+  --color-ball: oklch(91% 0.17 121);
+  --color-ball-soft: oklch(95% 0.07 120);
+  --color-on-accent-muted: oklch(85% 0.04 160);
+  --color-focus: oklch(55% 0.15 152);
+  --color-warn: oklch(50% 0.14 45);
+  --color-disabled: oklch(92% 0.008 120);
+  --color-disabled-ink: oklch(50% 0.015 140);
+  --color-scrim: oklch(22% 0.04 170 / 0.5);
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --display-weight: 700;
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --radius-chip: 6px;
+  --container: 1200px;
+  --gutter: 32px;
+  --control-h: 40px;
+  --shadow-pop: 0 1px 2px oklch(30% 0.045 170 / 0.08), 0 12px 32px oklch(30% 0.045 170 / 0.16);
+  --ease-press: cubic-bezier(0.23, 1, 0.32, 1);
+  --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
+  --tracking-display: -0.02em;
+}

@@ -12,13 +12,15 @@ async function send(body){
 }
 function attendance(view){
  const u=board.upcoming,p=node('article','',view,'panel');
- node('h2',dayLabel(u.date)+' · Kimler geliyor?',p);
+ const head=node('div','',p,'roster-head');
+ node('h2',dayLabel(u.date)+', kimler geliyor?',head);
  if(u.finished){node('p','Bu hafta tamamlandı.',p);return}
+ const count=node('div','',head,'count');node('b',String(u.selected.length),count);node('span','kişi geliyor',count);
  node('p',u.locked?'Kortlar dağıtıldı, katılım kilitli. Değişiklik için yöneticiye yaz.':'Geleceksen isminin yanındaki kutuyu işaretle, gelemeyeceksen işareti kaldır.',p);
- if(notice)node('b',notice,p);
- node('div',u.selected.length+' kişi geliyor',p,'rating');
+ if(notice)node('p',notice,p,'notice').setAttribute('role','alert');
+ const list=node('div','',p,'roster');list.setAttribute('aria-busy',String(busy));
  board.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'tr')).forEach(v=>{
-  const row=node('label','',p,'person'),box=document.createElement('input');
+  const row=node('label','',list,'person'),box=document.createElement('input');
   box.type='checkbox';box.checked=u.selected.includes(v.id);box.disabled=busy||u.locked;
   box.onchange=()=>send({action:box.checked?'join':'leave',id:v.id});
   row.append(box);node('span',v.name,row,'name');node('span',v.rating.toFixed(2),row,'rating');
@@ -38,13 +40,15 @@ function render(){const view=el('view');view.replaceChildren();
  if(active==='Katılım'){attendance(view);return}
  const week=board.weeks[el('date').value];
  const panel=title=>{const p=node('article','',view,'panel');node('h2',title,p);return p};
- if(active==='Puanlar'){const p=panel('Oyuncu sıralaması');board.players.slice().sort((a,b)=>b.rating-a.rating).forEach((v,i)=>node('div',(i+1)+'. '+v.name+' · '+v.rating.toFixed(2),p,'person'));return}
+ if(active==='Puanlar'){const p=panel('Oyuncu sıralaması');board.players.slice().sort((a,b)=>b.rating-a.rating).forEach((v,i)=>{const r=node('div','',p,'person');node('span',String(i+1),r,'rank');node('span',v.name,r,'name');node('span',v.rating.toFixed(2),r,'rating')});return}
  if(!week?.courts.length){panel('Bu hafta için henüz kort dağılımı yok.');return}
- week.courts.forEach((c,i)=>{const p=panel('Seviye '+(i+1)+' · Pist '+c.pist);
- if(active==='Ödemeler'){node('p',(c.payer||'Ödeyen belirtilmedi')+' · '+(c.cents==null?'Ücret girilmedi':(c.cents/100).toFixed(2)+' €'),p);return}
- node('p',c.teams.slice(0,2).join(' + ')+' / '+c.teams.slice(2).join(' + '),p);
- if(active==='Sonuçlar'){node('b',c.a!==''&&c.b!==''?c.a+' : '+c.b:'Skor girilmedi',p);c.teams.forEach((n,j)=>node('div',n+' · Bitiş seviyesi '+(c.finish[j]||'—'),p,'person'))}});
- if(active==='Ödemeler'){const p=panel('Kim kime ödeyecek?');if(!week.complete)node('p','Ödeme planı henüz tamamlanmadı.',p);else if(!week.transfers.length)node('p','Hesaplar dengede.',p);week.transfers.forEach(t=>node('div',t.from+' → '+t.to+' · '+(t.cents/100).toFixed(2)+' € · '+(t.done?'Ödendi':'Bekliyor'),p,'person'))}}
+ week.courts.forEach((c,i)=>{const p=panel('Seviye '+(i+1)+', pist '+c.pist);p.classList.add('court');
+ if(active==='Ödemeler'){{const r=node('div','',p,'person');node('span',c.payer||'Ödeyen belirtilmedi',r,'name');node('span',c.cents==null?'Ücret girilmedi':(c.cents/100).toFixed(2)+' €',r,'rating')};return}
+ const m=node('div','',p,'match'),scored=active==='Sonuçlar'&&c.a!==''&&c.b!=='';
+ node('span',c.teams.slice(0,2).join(' + '),m,'team');if(scored)node('span',String(c.a),m,'score');
+ node('span',c.teams.slice(2).join(' + '),m,'team');if(scored)node('span',String(c.b),m,'score');
+ if(active==='Sonuçlar'){if(!scored)node('p','Skor girilmedi',p);c.teams.forEach((n,j)=>{const r=node('div','',p,'person');node('span',n,r,'name');node('small','Bitiş seviyesi '+(c.finish[j]||'—'),r)})}});
+ if(active==='Ödemeler'){const p=panel('Kim kime ödeyecek?');if(!week.complete)node('p','Ödeme planı henüz tamamlanmadı.',p);else if(!week.transfers.length)node('p','Hesaplar dengede.',p);week.transfers.forEach(t=>{const r=node('div','',p,'person');node('span',t.from+' → '+t.to,r,'name');node('span',(t.cents/100).toFixed(2)+' €',r,'rating');node('small',t.done?'Ödendi':'Bekliyor',r)})}}
 function fillDates(){const s=el('date'),cur=s.value;s.replaceChildren();Object.keys(board.weeks).sort().reverse().forEach(d=>node('option',d,s));if(board.weeks[cur])s.value=cur}
 async function reload(){const r=await fetch('/api/club');if(!r.ok)throw Error();board=await r.json();fillDates()}
 async function start(){await reload();el('date').onchange=render;tabs.forEach(t=>node('button',t,document.querySelector('nav')).onclick=()=>{active=t;notice='';render()});render()}

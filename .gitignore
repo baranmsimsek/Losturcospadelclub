@@ -3,3 +3,5 @@ node_modules/
 .env*
 *.log
 padel-yedek*.json
+.hallmark/
+public/.hallmark/
