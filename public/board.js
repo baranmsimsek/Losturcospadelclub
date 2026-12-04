@@ -14,7 +14,7 @@ function attendance(view){
  const u=board.upcoming,p=node('article','',view,'panel');
  const head=node('div','',p,'roster-head');
  node('h2',dayLabel(u.date)+', kimler geliyor?',head);
- if(u.finished){node('p','Bu hafta tamamlandı.',p);return}
+ if(u.finished){node('p','Bu hafta tamamlandı',p);return}
  const count=node('div','',head,'count');node('b',String(u.selected.length),count);node('span','kişi geliyor',count);
  node('p',u.locked?'Kortlar dağıtıldı, katılım kilitli. Değişiklik için yöneticiye yaz.':'Geleceksen isminin yanındaki kutuyu işaretle, gelemeyeceksen işareti kaldır.',p);
  if(notice)node('p',notice,p,'notice').setAttribute('role','alert');
@@ -41,15 +41,15 @@ function render(){const view=el('view');view.replaceChildren();
  const week=board.weeks[el('date').value];
  const panel=title=>{const p=node('article','',view,'panel');node('h2',title,p);return p};
  if(active==='Puanlar'){const p=panel('Oyuncu sıralaması');board.players.slice().sort((a,b)=>b.rating-a.rating).forEach((v,i)=>{const r=node('div','',p,'person');node('span',String(i+1),r,'rank');node('span',v.name,r,'name');node('span',v.rating.toFixed(2),r,'rating')});return}
- if(!week?.courts.length){panel('Bu hafta için henüz kort dağılımı yok.');return}
+ if(!week?.courts.length){panel('Bu hafta için henüz kort dağılımı yok');return}
  week.courts.forEach((c,i)=>{const p=panel('Seviye '+(i+1)+', pist '+c.pist);p.classList.add('court');
  if(active==='Ödemeler'){{const r=node('div','',p,'person');node('span',c.payer||'Ödeyen belirtilmedi',r,'name');node('span',c.cents==null?'Ücret girilmedi':(c.cents/100).toFixed(2)+' €',r,'rating')};return}
  const m=node('div','',p,'match'),scored=active==='Sonuçlar'&&c.a!==''&&c.b!=='';
  node('span',c.teams.slice(0,2).join(' + '),m,'team');if(scored)node('span',String(c.a),m,'score');
  node('span',c.teams.slice(2).join(' + '),m,'team');if(scored)node('span',String(c.b),m,'score');
  if(active==='Sonuçlar'){if(!scored)node('p','Skor girilmedi',p);c.teams.forEach((n,j)=>{const r=node('div','',p,'person');node('span',n,r,'name');node('small','Bitiş seviyesi '+(c.finish[j]||'—'),r)})}});
- if(active==='Ödemeler'){const p=panel('Kim kime ödeyecek?');if(!week.complete)node('p','Ödeme planı henüz tamamlanmadı.',p);else if(!week.transfers.length)node('p','Hesaplar dengede.',p);week.transfers.map((t,i)=>({t,i})).sort((a,b)=>a.t.to.localeCompare(b.t.to,'tr')||a.i-b.i).map(x=>x.t).forEach(t=>{const r=node('div','',p,'person');node('span',t.from+' → '+t.to,r,'name');node('span',(t.cents/100).toFixed(2)+' €',r,'rating');node('small',t.done?'Ödendi':'Bekliyor',r)})}}
-function fillDates(){const s=el('date'),cur=s.value;s.replaceChildren();Object.keys(board.weeks).sort().reverse().forEach(d=>node('option',d,s));if(board.weeks[cur])s.value=cur}
+ if(active==='Ödemeler'){const p=panel('Kim kime ödeyecek?');if(!week.complete)node('p','Ödeme planı henüz tamamlanmadı',p);else if(!week.transfers.length)node('p','Hesaplar dengede',p);week.transfers.map((t,i)=>({t,i})).sort((a,b)=>a.t.to.localeCompare(b.t.to,'tr')||a.i-b.i).map(x=>x.t).forEach(t=>{const r=node('div','',p,'person');node('span',t.from+' → '+t.to,r,'name');node('span',(t.cents/100).toFixed(2)+' €',r,'rating');node('small',t.done?'Ödendi':'Bekliyor',r)})}}
+function fillDates(){const s=el('date'),cur=s.value;s.replaceChildren();Object.keys(board.weeks).sort().reverse().forEach(d=>node('option',new Date(d+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}),s).value=d);if(board.weeks[cur])s.value=cur}
 async function reload(){const r=await fetch('/api/club');if(!r.ok)throw Error();board=await r.json();fillDates()}
 async function start(){await reload();el('date').onchange=render;tabs.forEach(t=>node('button',t,document.querySelector('nav')).onclick=()=>{active=t;notice='';render()});render()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&board&&!busy)reload().then(render).catch(()=>{})});

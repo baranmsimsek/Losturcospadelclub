@@ -30,7 +30,7 @@
   --color-scrim: oklch(22% 0.04 170 / 0.5);
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
-  --display-weight: 700;
+  --display-weight: 600;
   --radius-card: 16px;
   --radius-control: 10px;
   --radius-chip: 6px;

@@ -33,14 +33,14 @@ function manualTransfersUI(w, p) {
       <button type="button" class="chip-remove" aria-label="Ödemeyi sil" onclick="removeTransfer(${i})">×</button>
     </div>`;
   const gaps = p.gaps.length
-    ? `<div class="callout warn-box" role="status"><b>Bu plan hesapları tam kapatmıyor.</b><ul>${p.gaps.map(g => `<li>${esc(player(g.id)?.name || 'Bilinmeyen oyuncu')}: ${gapText(g, need)}</li>`).join('')}</ul><small>Bilerek böyle yaptıysan sorun değil; plan olduğu gibi kaydedilir.</small></div>`
-    : `<div class="callout ok-box" role="status">Plan hesapları kapatıyor: herkes payını ödemiş oluyor.</div>`;
-  return `<div class="row between section-head"><h2>Kim kime gönderecek?</h2><span class="rating">Elle düzenlendi</span></div>
-  <p>“Gönderecekler”den bir ismi sürükleyip “Alacaklılar”daki kişinin üstüne bırak. Ödemeyi başka birine taşımak için sürükle, silmek için “Gönderecekler”e geri bırak. Sürükleyemiyorsan önce isme, sonra alacak kişiye dokun.</p>
+    ? `<div class="callout warn-box" role="status"><b>Bu plan hesapları tam kapatmıyor</b><ul>${p.gaps.map(g => `<li>${esc(player(g.id)?.name || 'Bilinmeyen oyuncu')}: ${gapText(g, need)}</li>`).join('')}</ul><small>Bilerek yaptıysan sorun değil, plan olduğu gibi kaydedilir</small></div>`
+    : `<div class="callout ok-box" role="status">Plan hesapları kapatıyor, herkes payını ödemiş oluyor</div>`;
+  return `<div class="row between section-head"><h2>Kim kime gönderecek?</h2><span class="status">Elle düzenlendi</span></div>
+  <p class="hint">İsmi sürükleyip alacak kişinin üstüne bırak. Silmek için “Gönderecekler”e geri bırak. Sürükleyemiyorsan önce isme, sonra alacak kişiye dokun</p>
   <div class="dnd-board${picked ? ' is-picking' : ''}">
     <section class="dz-col" data-drop="senders" aria-label="Gönderecekler">
       <h3>Gönderecekler</h3>
-      ${senders.map(id => `<button type="button" class="person-chip" data-drag="sender" data-id="${esc(id)}" aria-pressed="${picked?.kind === 'sender' && picked.id === id}"><span class="chip-name">${esc(player(id).name)}</span>${remainLabel(left(id), true)}</button>`).join('') || '<p class="dz-empty">Gönderecek kimse yok.</p>'}
+      ${senders.map(id => `<button type="button" class="person-chip" data-drag="sender" data-id="${esc(id)}" aria-pressed="${picked?.kind === 'sender' && picked.id === id}"><span class="chip-name">${esc(player(id).name)}</span>${remainLabel(left(id), true)}</button>`).join('') || '<p class="dz-empty">Gönderecek kimse yok</p>'}
       <label class="dz-add"><span class="visually-hidden">Gönderecek oyuncu ekle</span><select onchange="if(this.value){extraSenders.add(this.value);render()}"><option value="">Oyuncu ekle</option>${others(senders).map(pl => `<option value="${esc(pl.id)}">${esc(pl.name)}</option>`).join('')}</select></label>
     </section>
     <div class="dz-arrow" aria-hidden="true">→</div>
@@ -49,14 +49,14 @@ function manualTransfersUI(w, p) {
       ${receivers.map(id => `<div class="receiver" data-drop="receiver" data-id="${esc(id)}" ${picked ? `role="button" tabindex="0" aria-label="${esc(player(id).name)} alsın"` : ''}>
         <div class="receiver-head"><b>${esc(player(id).name)}</b>${remainLabel(left(id), false)}</div>
         <div class="receiver-list">${w.manualTransfers.map((t, i) => t.to === id ? chip(t, i) : '').join('') || '<span class="drop-hint">Buraya bırak</span>'}</div>
-      </div>`).join('') || '<p class="dz-empty">Alacak kimse yok.</p>'}
+      </div>`).join('') || '<p class="dz-empty">Alacak kimse yok</p>'}
       <label class="dz-add"><span class="visually-hidden">Alacak oyuncu ekle</span><select onchange="if(this.value){extraReceivers.add(this.value);render()}"><option value="">Oyuncu ekle</option>${others(receivers).map(pl => `<option value="${esc(pl.id)}">${esc(pl.name)}</option>`).join('')}</select></label>
     </section>
   </div>
-  ${w.manualTransfers.some(t => !t.to || !t.from) ? `<p class="warn">Alanı ya da göndereni olmayan ${w.manualTransfers.filter(t => !t.to || !t.from).length} satır var; kaydedilmez.</p>` : ''}
+  ${w.manualTransfers.some(t => !t.to || !t.from) ? `<p class="warn">Alanı ya da göndereni olmayan ${w.manualTransfers.filter(t => !t.to || !t.from).length} satır var, kaydedilmez</p>` : ''}
   ${gaps}
-  <details class="wa-preview" open><summary>WhatsApp mesajındaki ödeme kısmı</summary><pre>${esc(paymentMessage(w).join('\n').trim())}</pre><small>Ödemeleri sürükledikçe bu kısım güncellenir. “WhatsApp mesajını hazırla” her zaman son hâli kullanır.</small></details>
-  <div class="row transfer-tools"><button onclick="autoTransfers()">Otomatik plana dön</button></div>`;
+  <details class="wa-preview" open><summary>WhatsApp mesajındaki ödeme kısmı</summary><pre>${esc(paymentMessage(w).join('\n').trim())}</pre><small>Sürükledikçe güncellenir, mesaj her zaman son hâli kullanır</small></details>
+  <div class="row transfer-tools"><button class="small" onclick="autoTransfers()">Otomatik plana dön</button></div>`;
 }
 
 // Plain words for an open balance: a payer who still owes, or a receiver who got too much, and so on.
@@ -68,19 +68,19 @@ function gapText(g, need) {
 
 // --- plan changes ---
 function assignTransfer(from, to) {
-  if (!from || !to || from === to) { toast('Kişi kendine ödeme yapamaz.'); return }
+  if (!from || !to || from === to) { toast('Kişi kendine ödeme yapamaz'); return }
   const w = week(), p = paymentPlan(w), { left } = balancesOf(w, p);
   const owes = Math.max(0, left(from)), due = Math.max(0, -left(to));
   const cents = owes && due ? Math.min(owes, due) : Math.max(owes, due);
   const same = w.manualTransfers.find(t => t.from === from && t.to === to);
   if (same) same.cents = (same.cents || 0) + cents; else w.manualTransfers.push({ from, to, cents, done: false });
   save(); render();
-  toast(`${player(from).name} → ${player(to).name}${cents ? ': ' + money(cents) : '. Tutarı yaz.'}`);
+  toast(`${player(from).name} → ${player(to).name}${cents ? ': ' + money(cents) : ', tutarı yaz'}`);
 }
 function moveTransfer(index, to) {
   const w = week(), t = w.manualTransfers[index];
   if (!t || t.to === to) return;
-  if (t.from === to) { toast('Kişi kendine ödeme yapamaz.'); return }
+  if (t.from === to) { toast('Kişi kendine ödeme yapamaz'); return }
   const same = w.manualTransfers.find((x, j) => j !== index && x.from === t.from && x.to === to);
   if (same) { same.cents = (same.cents || 0) + (t.cents || 0); w.manualTransfers.splice(index, 1) } else t.to = to;
   save(); render();
@@ -156,7 +156,7 @@ document.addEventListener('click', e => {
     const s = sourceOf(src);
     const same = picked && picked.kind === s.kind && (s.kind === 'sender' ? picked.id === s.id : picked.index === s.index);
     picked = same ? null : s; render();
-    if (picked) toast(picked.kind === 'sender' ? 'Şimdi alacak kişiye dokun.' : 'Şimdi yeni alacak kişiye dokun ya da silmek için “Gönderecekler”e.');
+    if (picked) toast(picked.kind === 'sender' ? 'Şimdi alacak kişiye dokun' : 'Şimdi yeni alacak kişiye dokun ya da silmek için “Gönderecekler”e');
     return;
   }
   if (!picked) return;
