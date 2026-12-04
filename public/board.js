@@ -1,0 +1,53 @@
+const el=id=>document.getElementById(id), tabs=['Katılım','Kortlar','Sonuçlar','Puanlar','Ödemeler'];
+let board,active=tabs[0],busy=false,notice='';
+function node(tag,text,parent,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.append(n);return n}
+const dayLabel=d=>new Date(d+'T12:00:00').toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
+async function send(body){
+ busy=true;notice='';render();
+ try{const r=await fetch('/api/club',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const v=await r.json().catch(()=>({}));
+  if(r.ok){board=v;fillDates()}else{notice=v.error||'Kaydedilemedi. Sayfayı yenile.';await reload()}
+ }catch{notice='Bağlantı hatası. Tekrar dene.'}
+ busy=false;render();
+}
+function attendance(view){
+ const u=board.upcoming,p=node('article','',view,'panel');
+ node('h2',dayLabel(u.date)+' · Kimler geliyor?',p);
+ if(u.finished){node('p','Bu hafta tamamlandı.',p);return}
+ node('p',u.locked?'Kortlar dağıtıldı, katılım kilitli. Değişiklik için yöneticiye yaz.':'Geleceksen isminin yanındaki kutuyu işaretle, gelemeyeceksen işareti kaldır.',p);
+ if(notice)node('b',notice,p);
+ node('div',u.selected.length+' kişi geliyor',p,'rating');
+ board.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'tr')).forEach(v=>{
+  const row=node('label','',p,'person'),box=document.createElement('input');
+  box.type='checkbox';box.checked=u.selected.includes(v.id);box.disabled=busy||u.locked;
+  box.onchange=()=>send({action:box.checked?'join':'leave',id:v.id});
+  row.append(box);node('span',v.name,row,'name');node('span',v.rating.toFixed(2),row,'rating');
+ });
+ if(u.locked)return;
+ const f=node('form','',view,'panel');node('h2','Listede yok musun?',f);
+ node('p','İsmini ve kendi tahmin ettiğin seviyeyi yaz (1 başlangıç, 7 en iyi). Bu hafta katılanlara otomatik eklenirsin. Seviyeni sonra yönetici ayarlar.',f);
+ const row=node('div','',f,'row'),name=document.createElement('input'),rate=document.createElement('select'),btn=node('button','',row,'primary');
+ name.required=true;name.maxLength=40;name.placeholder='Adın Soyadın';row.prepend(name,rate);
+ for(let r=1;r<=7;r+=.5)node('option',r.toFixed(1),rate).value=r;rate.value='3.5';
+ btn.textContent='Ekle ve katıl';btn.disabled=busy;
+ f.onsubmit=e=>{e.preventDefault();send({action:'register',name:name.value,rating:+rate.value})};
+}
+function render(){const view=el('view');view.replaceChildren();
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.textContent===active));
+ el('weekPicker').hidden=active==='Katılım'||active==='Puanlar';
+ if(active==='Katılım'){attendance(view);return}
+ const week=board.weeks[el('date').value];
+ const panel=title=>{const p=node('article','',view,'panel');node('h2',title,p);return p};
+ if(active==='Puanlar'){const p=panel('Oyuncu sıralaması');board.players.slice().sort((a,b)=>b.rating-a.rating).forEach((v,i)=>node('div',(i+1)+'. '+v.name+' · '+v.rating.toFixed(2),p,'person'));return}
+ if(!week?.courts.length){panel('Bu hafta için henüz kort dağılımı yok.');return}
+ week.courts.forEach((c,i)=>{const p=panel('Seviye '+(i+1)+' · Pist '+c.pist);
+ if(active==='Ödemeler'){node('p',(c.payer||'Ödeyen belirtilmedi')+' · '+(c.cents==null?'Ücret girilmedi':(c.cents/100).toFixed(2)+' €'),p);return}
+ node('p',c.teams.slice(0,2).join(' + ')+' / '+c.teams.slice(2).join(' + '),p);
+ if(active==='Sonuçlar'){node('b',c.a!==''&&c.b!==''?c.a+' : '+c.b:'Skor girilmedi',p);c.teams.forEach((n,j)=>node('div',n+' · Bitiş seviyesi '+(c.finish[j]||'—'),p,'person'))}});
+ if(active==='Ödemeler'){const p=panel('Kim kime ödeyecek?');if(!week.complete)node('p','Ödeme planı henüz tamamlanmadı.',p);else if(!week.transfers.length)node('p','Hesaplar dengede.',p);week.transfers.forEach(t=>node('div',t.from+' → '+t.to+' · '+(t.cents/100).toFixed(2)+' € · '+(t.done?'Ödendi':'Bekliyor'),p,'person'))}}
+function fillDates(){const s=el('date'),cur=s.value;s.replaceChildren();Object.keys(board.weeks).sort().reverse().forEach(d=>node('option',d,s));if(board.weeks[cur])s.value=cur}
+async function reload(){const r=await fetch('/api/club');if(!r.ok)throw Error();board=await r.json();fillDates()}
+async function start(){await reload();el('date').onchange=render;tabs.forEach(t=>node('button',t,document.querySelector('nav')).onclick=()=>{active=t;notice='';render()});render()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&board&&!busy)reload().then(render).catch(()=>{})});
+el('login').onclick=()=>{const d=document.createElement('dialog');d.innerHTML='<form><h2>Yönetici girişi</h2><label>Yönetici parolası <input type="password" required autocomplete="current-password"></label><p></p><button>Giriş yap</button> <button type="button">Vazgeç</button></form>';document.body.append(d);d.showModal();d.querySelector('[type=button]').onclick=()=>d.remove();d.querySelector('form').onsubmit=async e=>{e.preventDefault();const k=d.querySelector('input').value;const r=await fetch('/api/club',{headers:{Authorization:'Bearer '+k}});if(r.ok){sessionStorage.setItem('clubAccess',k);location.assign('/admin.html')}else d.querySelector('p').textContent='Giriş yapılamadı.'}};
+start().catch(()=>el('view').textContent='Arşiv yüklenemedi. Sayfayı yenileyin.');

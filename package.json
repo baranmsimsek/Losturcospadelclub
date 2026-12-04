@@ -1,0 +1,1 @@
+{"name":"losturcospadelclub","private":true,"type":"module","scripts":{"build":"node import.mjs"},"dependencies":{"@neondatabase/serverless":"1.0.2"}}
