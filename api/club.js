@@ -26,6 +26,8 @@ export function paymentPlan(w){
  const balances=ids.map((id,i)=>({id,share:base+(i<remainder?1:0),paid:costs.filter(c=>c.payer===id).reduce((a,c)=>a+c.cents,0)}));
  const fingerprint=JSON.stringify([ids,costs]);
  const settled=(w.paymentFingerprint===fingerprint?w.settled:[])||[];
+ // The admin can replace the computed transfers with their own list (who pays whom, how much).
+ if(Array.isArray(w.manualTransfers))return {manual:true,transfers:w.manualTransfers.filter(t=>t&&t.from&&t.to&&t.from!==t.to&&Number.isInteger(t.cents)&&t.cents>0).map(t=>({from:t.from,to:t.to,cents:t.cents,done:Boolean(t.done)}))};
  const creditors=balances.map(b=>({id:b.id,n:b.paid-b.share})).filter(b=>b.n>0),debtors=balances.map(b=>({id:b.id,n:b.share-b.paid})).filter(b=>b.n>0),transfers=[];
  let j=0;
  for(const d of debtors)while(d.n>0){const c=creditors[j],n=Math.min(d.n,c.n);const key=d.id+'|'+c.id+'|'+n;transfers.push({from:d.id,to:c.id,cents:n,done:settled.includes(key)});d.n-=n;c.n-=n;if(!c.n)j++}
