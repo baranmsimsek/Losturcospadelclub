@@ -55,6 +55,7 @@ function manualTransfersUI(w, p) {
   </div>
   ${w.manualTransfers.some(t => !t.to || !t.from) ? `<p class="warn">Alanı ya da göndereni olmayan ${w.manualTransfers.filter(t => !t.to || !t.from).length} satır var; kaydedilmez.</p>` : ''}
   ${gaps}
+  <details class="wa-preview" open><summary>WhatsApp mesajındaki ödeme kısmı</summary><pre>${esc(paymentMessage(w).join('\n').trim())}</pre><small>Ödemeleri sürükledikçe bu kısım güncellenir. “WhatsApp mesajını hazırla” her zaman son hâli kullanır.</small></details>
   <div class="row transfer-tools"><button onclick="autoTransfers()">Otomatik plana dön</button></div>`;
 }
 
